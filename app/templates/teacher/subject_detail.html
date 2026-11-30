@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ subject.name }} - Teacher{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div><a href="{{ url_for('teacher.dashboard') }}" class="small">&larr; Back to dashboard</a><h1 class="h3 mb-0">{{ subject.name }}</h1><div class="text-muted">{{ subject.code }} · Marks and attendance</div></div>
+</div>
+<form method="get" class="row g-2 align-items-end mb-4">
+  <div class="col-sm-4"><label class="form-label" for="academic_year">Academic year</label><input class="form-control" id="academic_year" name="academic_year" maxlength="9" value="{{ academic_year }}" required></div>
+  <div class="col-sm-3"><label class="form-label" for="semester">Semester</label><select class="form-select" id="semester" name="semester">{% for n in range(1, 9) %}<option value="{{ n }}" {% if semester == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>
+  <div class="col-sm-2"><button class="btn btn-outline-primary">Load</button></div>
+</form>
+{% if students %}<p class="text-muted small">Each mark is out of 30. Leave a mark blank if it has not been assessed yet.</p>
+<div class="table-responsive"><table class="table table-bordered table-hover align-middle">
+<thead class="table-light"><tr><th>Student</th><th>Roll number</th><th>Mid 1 / 30</th><th>Mid 2 / 30</th><th>Assignment 1 / 30</th><th>Assignment 2 / 30</th><th>Classes conducted</th><th>Classes attended</th><th>Action</th></tr></thead>
+<tbody>{% for student in students %}{% set record = records.get(student.id) %}
+<tr>
+<td><form id="record-{{ student.id }}" method="post" action="{{ url_for('teacher.subject_detail', subject_id=subject.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="student_id" value="{{ student.id }}"><input type="hidden" name="academic_year" value="{{ academic_year }}"><input type="hidden" name="semester" value="{{ semester }}"></form>{{ student.user.full_name }}</td><td>{{ student.roll_number }}</td>
+{% for field in ['mid1','mid2','assignment1','assignment2'] %}<td><input form="record-{{ student.id }}" class="form-control form-control-sm" type="number" name="{{ field }}" min="0" max="30" step="1" value="{{ record|attr(field) if record and record|attr(field) is not none else '' }}" aria-label="{{ field }}" style="min-width:85px"></td>{% endfor %}
+<td><input form="record-{{ student.id }}" class="form-control form-control-sm" type="number" name="classes_conducted" min="0" step="1" value="{{ record.classes_conducted if record else 0 }}" style="min-width:90px"></td>
+<td><input form="record-{{ student.id }}" class="form-control form-control-sm" type="number" name="classes_attended" min="0" step="1" value="{{ record.classes_attended if record else 0 }}" style="min-width:90px"></td>
+<td><button form="record-{{ student.id }}" class="btn btn-sm btn-primary" type="submit">Save</button></td></tr>
+{% endfor %}</tbody></table></div>
+{% else %}<div class="alert alert-info">No active students are available. Ask the administrator to create student accounts.</div>{% endif %}
+{% endblock %}

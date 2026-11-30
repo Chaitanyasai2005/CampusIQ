@@ -1,0 +1,18 @@
+{% extends "admin_mgmt/layout.html" %}
+{% block title %}Assignments{% endblock %}
+{% block content %}
+<h1>Teacher-Subject Assignments</h1>
+<table>
+ <tr><th>Teacher</th><th>Status</th><th>Assigned subjects</th><th>Action</th></tr>
+ {% for r in rows %}
+ <tr>
+  <td>{{ r.name }}</td>
+  <td><span class="tag {{ 'on' if r.active else 'off' }}">{{ 'Active' if r.active else 'Inactive' }}</span></td>
+  <td>{{ r.subjects|join(', ') or '-' }}</td>
+  <td><a href="{{ url_for('admin_mgmt.teacher_subjects', tid=r.id) }}">Assign / change</a></td>
+ </tr>
+ {% else %}
+ <tr><td colspan="4" class="muted">No teachers yet.</td></tr>
+ {% endfor %}
+</table>
+{% endblock %}

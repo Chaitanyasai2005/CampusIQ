@@ -1,0 +1,11 @@
+{% extends "admin_mgmt/layout.html" %}
+{% block title %}Management{% endblock %}
+{% block content %}
+<h1>Admin Management</h1>
+<div class="grid">
+ <div class="card"><div class="stat">{{ counts.teachers }}</div>Teachers<br><a href="{{ url_for('admin_mgmt.teachers_list') }}">Manage</a></div>
+ <div class="card"><div class="stat">{{ counts.students }}</div>Students<br><a href="{{ url_for('admin_mgmt.students_list') }}">Manage</a></div>
+ <div class="card"><div class="stat">{{ counts.subjects }}</div>Active subjects<br><a href="{{ url_for('admin_mgmt.subjects_list') }}">Manage</a></div>
+ <div class="card"><div class="stat">&#8596;</div>Teacher-subject<br><a href="{{ url_for('admin_mgmt.assignments') }}">Assignments</a></div>
+</div>
+{% endblock %}

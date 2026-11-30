@@ -1,0 +1,20 @@
+{% extends "admin_mgmt/layout.html" %}
+{% block title %}{{ 'Add' if mode == 'add' else 'Edit' }} Subject{% endblock %}
+{% block content %}
+<h1>{{ 'Add' if mode == 'add' else 'Edit' }} Subject</h1>
+{% if errors.get('form') %}<div class="flash danger">{{ errors['form'] }}</div>{% endif %}
+<form method="post" class="card" novalidate>
+ {{ csrf_fields() }}
+ <div class="row"><label for="f_code">Code *</label>
+  <input id="f_code" name="code" type="text" maxlength="20" value="{{ values.get('code', '') }}">
+  {% if errors.get('code') %}<div class="err">{{ errors['code'] }}</div>{% endif %}</div>
+ <div class="row"><label for="f_name">Name *</label>
+  <input id="f_name" name="name" type="text" maxlength="100" value="{{ values.get('name', '') }}">
+  {% if errors.get('name') %}<div class="err">{{ errors['name'] }}</div>{% endif %}</div>
+ <div class="row"><label for="f_description">Description</label>
+  <textarea id="f_description" name="description" maxlength="255" rows="3">{{ values.get('description', '') }}</textarea>
+  {% if errors.get('description') %}<div class="err">{{ errors['description'] }}</div>{% endif %}</div>
+ <button class="btn" type="submit">Save</button>
+ <a class="btn sec" href="{{ url_for('admin_mgmt.subjects_list') }}">Cancel</a>
+</form>
+{% endblock %}

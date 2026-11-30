@@ -1,0 +1,19 @@
+{% extends "admin_mgmt/layout.html" %}
+{% block title %}Assign subjects{% endblock %}
+{% block content %}
+<h1>Assign subjects to {{ teacher_name }}</h1>
+{% if error %}<div class="flash danger">{{ error }}</div>{% endif %}
+<form method="post" class="card">
+ {{ csrf_fields() }}
+ {% for s in subjects %}
+ <div class="row">
+  <label><input type="checkbox" name="subject_ids" value="{{ s.id }}" {{ 'checked' if s.id in assigned }}>
+   {{ s.name }} ({{ s.code }}){% if not s.is_active %} <span class="tag off">Inactive</span>{% endif %}</label>
+ </div>
+ {% else %}
+ <p class="muted">No active subjects. Run <code>flask seed-subjects</code> or add subjects first.</p>
+ {% endfor %}
+ <button class="btn" type="submit">Save assignments</button>
+ <a class="btn sec" href="{{ url_for('admin_mgmt.assignments') }}">Cancel</a>
+</form>
+{% endblock %}

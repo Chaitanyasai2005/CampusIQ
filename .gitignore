@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# Secrets and local config
+.env
+instance/*
+!instance/.gitkeep
+
+# Data and uploads (never commit real student records)
+data/uploads/
+*.sqlite3
+*.db
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local database backups and project archives
+*.sql
+*.sql.gz
+*.zip
+backup*/
+*_backup*/

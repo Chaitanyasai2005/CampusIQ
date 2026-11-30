@@ -1,0 +1,24 @@
+{% extends "admin_mgmt/layout.html" %}
+{% block title %}{{ 'Add' if mode == 'add' else 'Edit' }} {{ cfg.singular }}{% endblock %}
+{% block content %}
+<h1>{{ 'Add' if mode == 'add' else 'Edit' }} {{ cfg.singular }}</h1>
+{% if errors.get('form') %}<div class="flash danger">{{ errors['form'] }}</div>{% endif %}
+<form method="post" class="card" novalidate autocomplete="off">
+ {{ csrf_fields() }}
+ {% for canon, label, required, itype in fields %}
+ <div class="row">
+  <label for="f_{{ canon }}">{{ label }}{% if required %} *{% endif %}</label>
+  <input id="f_{{ canon }}" name="{{ canon }}" type="{{ itype }}" value="{{ values.get(canon, '') }}"
+         maxlength="120" {% if itype == 'number' %}min="1" max="10"{% endif %}>
+  {% if errors.get(canon) %}<div class="err">{{ errors[canon] }}</div>{% endif %}
+ </div>
+ {% endfor %}
+ <div class="row">
+  <label for="f_password">Password{% if mode == 'add' %} *{% else %} (leave blank to keep current){% endif %}</label>
+  <input id="f_password" name="password" type="password" maxlength="128" autocomplete="new-password">
+  {% if errors.get('password') %}<div class="err">{{ errors['password'] }}</div>{% endif %}
+ </div>
+ <button class="btn" type="submit">Save</button>
+ <a class="btn sec" href="{{ url_for('admin_mgmt.' ~ kind ~ '_list') }}">Cancel</a>
+</form>
+{% endblock %}

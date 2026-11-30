@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Teacher Dashboard{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1">Teacher Dashboard</h1>
+  <p class="text-muted mb-0">Welcome, {{ current_user.full_name }}. Manage marks and attendance only for your assigned subjects.</p>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-4"><div class="card dashboard-card h-100"><div class="card-body"><div class="text-muted">Teacher ID</div><div class="h4 mb-0">{{ profile.teacher_id if profile else 'Not available' }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-4"><div class="card dashboard-card h-100"><div class="card-body"><div class="text-muted">Assigned subjects</div><div class="h4 mb-0">{{ assignments|length }}</div></div></div></div>
+  <div class="col-sm-6 col-lg-4"><div class="card dashboard-card h-100"><div class="card-body"><div class="text-muted">Active students</div><div class="h4 mb-0">{{ active_students }}</div></div></div></div>
+</div>
+<h2 class="h5 mb-3">My assigned subjects</h2>
+{% if assignments %}<div class="row g-3">
+  {% for assignment, subject in assignments %}
+  <div class="col-md-6 col-xl-4"><div class="card dashboard-card h-100"><div class="card-body">
+    <div class="text-muted small">{{ subject.code }}</div><h3 class="h5">{{ subject.name }}</h3>
+    {% if subject.description %}<p class="text-muted">{{ subject.description }}</p>{% endif %}
+    <a class="btn btn-primary" href="{{ url_for('teacher.subject_detail', subject_id=subject.id) }}">Open subject</a>
+  </div></div></div>
+  {% endfor %}
+</div>{% else %}<div class="alert alert-info">No subjects have been assigned to your account yet. Please contact the administrator.</div>{% endif %}
+{% endblock %}

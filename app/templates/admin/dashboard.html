@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h1 class="h3 mb-0">Admin Dashboard</h1>
+    <p class="text-muted mb-0">Welcome, {{ current_user.full_name }}.</p>
+  </div>
+  <span class="badge bg-warning text-dark">Placeholder</span>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-sm-4"><div class="card dashboard-card stat-card"><div class="card-body">
+    <div class="stat-number">{{ counts['admin'] }}</div><div class="text-muted">Admins</div></div></div></div>
+  <div class="col-sm-4"><div class="card dashboard-card stat-card"><div class="card-body">
+    <div class="stat-number">{{ counts['teacher'] }}</div><div class="text-muted">Teachers</div></div></div></div>
+  <div class="col-sm-4"><div class="card dashboard-card stat-card"><div class="card-body">
+    <div class="stat-number">{{ counts['student'] }}</div><div class="text-muted">Students</div></div></div></div>
+</div>
+<div class="card dashboard-card"><div class="card-body">
+  <h2 class="h5">Coming in later stages</h2>
+  <p class="text-muted mb-0">User management, subjects, semesters and teacher assignments will appear here. This page is only a placeholder for now.</p>
+</div></div>
+{% endblock %}

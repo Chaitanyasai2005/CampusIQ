@@ -1,0 +1,23 @@
+{% extends "admin_mgmt/layout.html" %}
+{% block title %}Subjects{% endblock %}
+{% block content %}
+<h1>Subjects</h1>
+<p><a class="btn sec" href="{{ url_for('admin_mgmt.subjects_add') }}">+ Add Subject</a></p>
+<table>
+ <tr><th>Code</th><th>Name</th><th>Description</th><th>Teachers</th><th>Status</th><th>Actions</th></tr>
+ {% for s in subjects %}
+ <tr>
+  <td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ s.description or '' }}</td><td>{{ counts.get(s.id, 0) }}</td>
+  <td><span class="tag {{ 'on' if s.is_active else 'off' }}">{{ 'Active' if s.is_active else 'Inactive' }}</span></td>
+  <td><a href="{{ url_for('admin_mgmt.subjects_edit', sid=s.id) }}">Edit</a>
+   <form class="inline" method="post" action="{{ url_for('admin_mgmt.subjects_toggle', sid=s.id) }}"
+         onsubmit="return confirm('{{ 'Deactivate' if s.is_active else 'Activate' }} this subject?')">
+    {{ csrf_fields() }}
+    <button class="btn {{ 'warn' if s.is_active else 'sec' }}" type="submit">{{ 'Deactivate' if s.is_active else 'Activate' }}</button>
+   </form></td>
+ </tr>
+ {% else %}
+ <tr><td colspan="6" class="muted">No subjects yet. Run <code>flask seed-subjects</code>.</td></tr>
+ {% endfor %}
+</table>
+{% endblock %}

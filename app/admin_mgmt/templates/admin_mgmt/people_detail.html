@@ -1,0 +1,15 @@
+{% extends "admin_mgmt/layout.html" %}
+{% block title %}{{ cfg.singular }} details{% endblock %}
+{% block content %}
+<h1>{{ cfg.singular }} details</h1>
+<div class="card">
+ <table>
+  {% for key, label in fields %}<tr><th style="width:200px">{{ label }}</th><td>{{ values.get(key, '') or '-' }}</td></tr>{% endfor %}
+  <tr><th>Status</th><td><span class="tag {{ 'on' if active else 'off' }}">{{ 'Active' if active else 'Inactive' }}</span></td></tr>
+  {% if kind == 'teachers' %}<tr><th>Subjects</th><td>{{ subjects|join(', ') or '-' }}
+    (<a href="{{ url_for('admin_mgmt.teacher_subjects', tid=pid) }}">change</a>)</td></tr>{% endif %}
+ </table>
+</div>
+<a class="btn" href="{{ url_for('admin_mgmt.' ~ kind ~ '_edit', pid=pid) }}">Edit</a>
+<a class="btn sec" href="{{ url_for('admin_mgmt.' ~ kind ~ '_list') }}">Back to list</a>
+{% endblock %}
