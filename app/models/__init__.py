@@ -8,3 +8,6 @@ from app.models.student import Student  # noqa: F401
 
 # Academic records are additive and registered for create_all / Flask-Migrate.
 from app.academic.models import AcademicRecord  # noqa: F401,E402
+
+# CampusIQ multi-college foundation models.
+from app.models.college import College, CollegeMembership, CollegeSettings  # noqa: F401,E402
