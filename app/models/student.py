@@ -22,10 +22,17 @@ def normalize_roll_number(value):
     return value
 
 
+
 class Student(db.Model):
     __tablename__ = "students"
 
     id = db.Column(db.Integer, primary_key=True)
+    college_id = db.Column(
+        db.Integer,
+        db.ForeignKey("colleges.id", ondelete="RESTRICT"),
+        nullable=True,
+        index=True,
+    )
     user_id = db.Column(
         db.Integer,
         db.ForeignKey("users.id", ondelete="CASCADE"),
@@ -39,6 +46,7 @@ class Student(db.Model):
     )
 
     user = db.relationship("User", back_populates="student_profile")
+    college = db.relationship("College")
 
     @validates("roll_number")
     def _validate_roll_number(self, key, value):

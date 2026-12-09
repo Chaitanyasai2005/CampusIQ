@@ -22,11 +22,18 @@ def normalize_teacher_id(value):
     return value
 
 
+
 class Teacher(db.Model):
     __tablename__ = "teachers"
 
     id = db.Column(db.Integer, primary_key=True)
-    # unique=True makes this strictly one profile per user.
+    college_id = db.Column(
+        db.Integer,
+        db.ForeignKey("colleges.id", ondelete="RESTRICT"),
+        nullable=True,
+        index=True,
+    )
+    # One teacher profile per user.
     user_id = db.Column(
         db.Integer,
         db.ForeignKey("users.id", ondelete="CASCADE"),
@@ -41,6 +48,7 @@ class Teacher(db.Model):
     )
 
     user = db.relationship("User", back_populates="teacher_profile")
+    college = db.relationship("College")
 
     @validates("teacher_id")
     def _validate_teacher_id(self, key, value):

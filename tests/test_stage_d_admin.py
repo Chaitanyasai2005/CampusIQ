@@ -366,12 +366,23 @@ def test_assignments_page_lists_teacher_by_name(web_app, admin):
 
 
 # -------------------------------------------------- existing tables untouched
-def test_stage_d_adds_exactly_two_tables_and_changes_no_existing_columns():
-    assert {Subject.__tablename__, TeacherSubject.__tablename__} == {"subjects", "teacher_subjects"}
+
+def test_multicollege_models_preserve_user_columns_and_add_college_id():
+    assert {Subject.__tablename__, TeacherSubject.__tablename__} == {
+        "subjects", "teacher_subjects"
+    }
+
     assert set(User.__table__.columns.keys()) == {
-        "id", "role", "username", "email", "full_name", "password_hash", "is_active",
-        "created_at", "updated_at", "last_login_at"}
+        "id", "role", "username", "email", "full_name", "password_hash",
+        "is_active", "created_at", "updated_at", "last_login_at"
+    }
+
     assert set(Teacher.__table__.columns.keys()) == {
-        "id", "user_id", "teacher_id", "department", "created_at", "updated_at"}
+        "id", "college_id", "user_id", "teacher_id",
+        "department", "created_at", "updated_at"
+    }
+
     assert set(Student.__table__.columns.keys()) == {
-        "id", "user_id", "roll_number", "created_at", "updated_at"}
+        "id", "college_id", "user_id", "roll_number",
+        "created_at", "updated_at"
+    }
