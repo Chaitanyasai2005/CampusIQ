@@ -49,7 +49,14 @@ def _find_admin(identifier):
         User.role == Role.ADMIN,
         or_(User.username == ident, User.email == ident),
     ).first()
-
+def _find_platform_super_admin(identifier):
+    ident = identifier.strip().lower()
+    if not ident:
+        return None
+    return User.query.filter(
+        User.role == Role.PLATFORM_SUPER_ADMIN,
+        or_(User.username == ident, User.email == ident),
+    ).first()
 
 def _find_teacher(identifier):
     try:
@@ -117,7 +124,15 @@ def login_admin():
         Role.ADMIN, AdminLoginForm, _find_admin, "auth/login_admin.html",
         "Invalid username or password. Please try again.",
     )
-
+@bp.route("/login/platform-super-admin", methods=["GET", "POST"])
+def login_platform_super_admin():
+    return _login_view(
+        Role.PLATFORM_SUPER_ADMIN,
+        AdminLoginForm,
+        _find_platform_super_admin,
+        "auth/login_platform_super_admin.html",
+        "Invalid username or password. Please try again.",
+    )
 
 @bp.route("/login/teacher", methods=["GET", "POST"])
 def login_teacher():

@@ -1,13 +1,6 @@
-"""Role-based access decorators.
 
-Usage:
-    @bp.route("/")
-    @admin_required
-    def dashboard(): ...
+"""Role-based access decorators."""
 
-Anonymous visitors are sent to the login page. A logged-in user with the
-wrong role gets a 403 "Access denied" page.
-"""
 from functools import wraps
 
 from flask import abort, current_app
@@ -37,3 +30,4 @@ def role_required(*roles):
 admin_required = role_required(Role.ADMIN)
 teacher_required = role_required(Role.TEACHER)
 student_required = role_required(Role.STUDENT)
+platform_super_admin_required = role_required(Role.PLATFORM_SUPER_ADMIN)

@@ -4,7 +4,7 @@ from app.auth.decorators import role_required
 from app.auth.utils import is_safe_redirect_url
 from tests.conftest import OTHER_STUDENT_ROLL, STUDENT_ROLL, login_as
 
-HOME = {"admin": "/admin/", "teacher": "/teacher/", "student": "/student/"}
+HOME = {"admin": "/admin/", "teacher": "/teacher/", "student": "/student/",  "platform_super_admin": "/platform-super-admin/",}
 
 
 # ---------- anonymous visitors ----------
@@ -111,3 +111,26 @@ def test_role_required_rejects_invalid_roles():
 )
 def test_is_safe_redirect_url(target, safe):
     assert is_safe_redirect_url(target) is safe
+
+# ---------- Platform Super Admin permissions ----------
+
+def test_platform_super_admin_can_open_own_dashboard(client):
+    login_as(client, "platform_super_admin")
+    response = client.get("/platform-super-admin/")
+    assert response.status_code == 200
+    assert b"Platform Super Admin Dashboard" in response.data
+
+
+def test_platform_super_admin_cannot_open_admin_dashboard(client):
+    login_as(client, "platform_super_admin")
+    assert client.get("/admin/").status_code == 403
+
+
+def test_normal_admin_cannot_open_platform_super_admin_dashboard(client):
+    login_as(client, "admin")
+    assert client.get("/platform-super-admin/").status_code == 403
+
+
+def test_platform_super_admin_login_page_is_available(client):
+    response = client.get("/auth/login/platform-super-admin")
+    assert response.status_code == 200

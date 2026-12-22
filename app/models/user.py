@@ -14,7 +14,8 @@ class Role:
     ADMIN = "admin"
     TEACHER = "teacher"
     STUDENT = "student"
-    ALL = (ADMIN, TEACHER, STUDENT)
+    PLATFORM_SUPER_ADMIN = "platform_super_admin"
+    ALL = (ADMIN, TEACHER, STUDENT, PLATFORM_SUPER_ADMIN)
 
 
 def utcnow():
@@ -75,12 +76,16 @@ class User(UserMixin, db.Model):
     __tablename__ = "users"
     __table_args__ = (
         db.CheckConstraint(
-            "role IN ('admin', 'teacher', 'student')", name="ck_users_role"
+            "role IN ('admin', 'teacher', 'student',  'platform_super_admin')", name="ck_users_role"
         ),
         # Admins log in with a username, so an admin must have one.
         db.CheckConstraint(
             "role <> 'admin' OR username IS NOT NULL",
             name="ck_users_admin_has_username",
+        ),
+        db.CheckConstraint(
+            "role <> 'platform_super_admin' OR username IS NOT NULL",
+            name="ck_users_platform_super_admin_has_username",
         ),
     )
 
@@ -144,7 +149,6 @@ class User(UserMixin, db.Model):
         if not self.password_hash or not isinstance(raw_password, str):
             return False
         return check_password_hash(self.password_hash, raw_password)
-
     # ---- convenience ------------------------------------------------
     @property
     def is_admin(self):
@@ -160,3 +164,6 @@ class User(UserMixin, db.Model):
 
     def __repr__(self):
         return f"<User id={self.id} role={self.role}>"
+    @property
+    def is_platform_super_admin(self):
+     return self.role == Role.PLATFORM_SUPER_ADMIN

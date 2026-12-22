@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "auth/_macros.html" import login_card %}
+
+{% block title %}Platform Super Admin Login{% endblock %}
+
+{% block content %}
+{{ login_card(
+    form,
+    "Platform Super Admin Login",
+    "Sign in with your platform administrator username or email.",
+    "e.g. platform.admin"
+) }}
+{% endblock %}

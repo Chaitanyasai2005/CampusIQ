@@ -76,3 +76,27 @@ def create_student(roll_number, password, full_name, email=None):
     student = Student(user=user, roll_number=roll_number)
     _save(user, student)
     return user
+def create_platform_super_admin(username, password, full_name, email=None):
+    """Create a platform-level super admin account."""
+    username = normalize_username(username)
+
+    if username is None:
+        raise ValueError("Username is required for a platform super admin.")
+
+    email = normalize_email(email)
+
+    if _exists(User.username, username):
+        raise UserCreationError("That username is already taken.")
+
+    _check_email_free(email)
+
+    user = User(
+        role=Role.PLATFORM_SUPER_ADMIN,
+        username=username,
+        email=email,
+        full_name=full_name,
+    )
+    user.set_password(password)
+    _save(user)
+
+    return user

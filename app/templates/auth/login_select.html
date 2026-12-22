@@ -30,8 +30,19 @@
         <h2 class="h5">Student</h2>
         <p class="text-muted flex-grow-1">Use your roll number to view your own academic progress.</p>
         <a href="{{ url_for('auth.login_student') }}" class="btn btn-primary">Student login</a>
-      </div>
+        <div class="col-md-4">
+  <div class="card h-100 shadow-sm border-0 text-center">
+    <div class="card-body p-4 d-flex flex-column">
+      <h2 class="h5">Platform Super Admin</h2>
+      <p class="text-muted flex-grow-1">
+        Manage college registrations and platform-level approvals.
+      </p>
+      <a href="{{ url_for('auth.login_platform_super_admin') }}"
+         class="btn btn-dark">
+        Platform Admin login
+      </a>
     </div>
   </div>
 </div>
+
 {% endblock %}

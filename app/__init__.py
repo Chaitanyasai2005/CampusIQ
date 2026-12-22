@@ -41,8 +41,9 @@ def create_app(config_name=None):
     from app.admin import bp as admin_bp
     from app.teacher import bp as teacher_bp
     from app.student import bp as student_bp
+    from app.platform_super_admin import bp as platform_super_admin_bp
 
-    for blueprint in (auth_bp, admin_bp, teacher_bp, student_bp):
+    for blueprint in (auth_bp, admin_bp, teacher_bp, student_bp,  platform_super_admin_bp,):
         app.register_blueprint(blueprint)
         
     from app.admin_mgmt import init_admin_mgmt

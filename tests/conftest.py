@@ -2,7 +2,7 @@ import pytest
 
 from app import create_app
 from app.extensions import db
-from app.services.user_service import create_admin, create_student, create_teacher
+from app.services.user_service import( create_admin, create_student, create_teacher, create_platform_super_admin,)
 
 PASSWORD = "Sample-Pass-123"  # synthetic test password
 
@@ -42,6 +42,12 @@ def web_app():
     with app.app_context():
         db.create_all()
         create_admin(ADMIN_USERNAME, PASSWORD, "Admin One", ADMIN_EMAIL)
+        create_platform_super_admin(
+    "platform.root",
+    PASSWORD,
+    "Platform Root",
+    "platform@example.test",
+)
         create_teacher(TEACHER_ID, PASSWORD, "Teacher One", department="MCA")
         create_student(STUDENT_ROLL, PASSWORD, "Student One")
         create_student(OTHER_STUDENT_ROLL, PASSWORD, "Student Two")
@@ -57,21 +63,26 @@ def client(web_app):
 
 
 def login(client, role, identifier, password=PASSWORD, **kwargs):
-    """POST to /auth/login/<role>."""
+    """POST to the appropriate role-specific login route."""
+    login_route = {
+        "platform_super_admin": "platform-super-admin",
+    }.get(role, role)
+
     return client.post(
-        f"/auth/login/{role}",
+        f"/auth/login/{login_route}",
         data={"identifier": identifier, "password": password},
         **kwargs,
     )
 
-
 def login_as(client, role):
-    """Log in as the synthetic admin, teacher or student."""
+    """Log in as a synthetic user for the requested role."""
     identifier = {
         "admin": ADMIN_USERNAME,
         "teacher": TEACHER_ID,
         "student": STUDENT_ROLL,
+        "platform_super_admin": "platform.root",
     }[role]
+
     response = login(client, role, identifier)
     assert response.status_code == 302
     return response
