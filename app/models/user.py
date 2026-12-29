@@ -10,12 +10,13 @@ from app.extensions import db
 
 
 class Role:
-    """The three allowed roles. Stored as text in users.role."""
+    """Allowed user roles."""
     ADMIN = "admin"
     TEACHER = "teacher"
     STUDENT = "student"
     PLATFORM_SUPER_ADMIN = "platform_super_admin"
-    ALL = (ADMIN, TEACHER, STUDENT, PLATFORM_SUPER_ADMIN)
+    COLLEGE_ADMIN = "college_admin"
+    ALL = (ADMIN, TEACHER, STUDENT, PLATFORM_SUPER_ADMIN,  COLLEGE_ADMIN,)
 
 
 def utcnow():
@@ -76,7 +77,7 @@ class User(UserMixin, db.Model):
     __tablename__ = "users"
     __table_args__ = (
         db.CheckConstraint(
-            "role IN ('admin', 'teacher', 'student',  'platform_super_admin')", name="ck_users_role"
+            "role IN ('admin', 'teacher', 'student',  'platform_super_admin',  'college_admin')", name="ck_users_role"
         ),
         # Admins log in with a username, so an admin must have one.
         db.CheckConstraint(

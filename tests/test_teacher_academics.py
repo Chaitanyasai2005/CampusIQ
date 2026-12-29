@@ -6,15 +6,41 @@ from app.services.user_service import create_student
 from tests.conftest import login_as
 
 
+
 def _assigned_subject(app):
     with app.app_context():
-        teacher = db.session.query(Teacher).filter_by(teacher_id="T001").one()
-        subject = Subject(code="PY", name="Python", is_active=True)
+        from app.models.academic_structure import Program
+
+        teacher = db.session.query(Teacher).filter_by(
+            teacher_id="T001"
+        ).one()
+
+        program = db.session.query(Program).filter_by(
+            code="MCA"
+        ).one()
+
+        subject = Subject(
+            college_id=teacher.college_id,
+            program_id=program.id,
+            code="PY",
+            name="Python",
+            is_active=True,
+        )
+
         db.session.add(subject)
         db.session.flush()
-        db.session.add(TeacherSubject(teacher_id=teacher.id, subject_id=subject.id))
+
+        db.session.add(
+            TeacherSubject(
+                teacher_id=teacher.id,
+                subject_id=subject.id,
+                semester=1,
+            )
+        )
+
         db.session.commit()
         return subject.id
+
 
 
 def test_teacher_dashboard_shows_only_assigned_subjects(client, web_app):

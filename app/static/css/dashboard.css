@@ -1,2 +1,114 @@
-.dashboard-card { border: 0; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); border-radius: 0.75rem; }
-.stat-card .stat-number { font-size: 2rem; font-weight: 700; color: #0d6efd; }
+/* CampusIQ shared dashboard components */
+
+
+.dashboard-card {
+    background: var(--ci-surface);
+    border: 1px solid var(--ci-border);
+    border-radius: var(--ci-radius);
+    box-shadow: var(--ci-shadow);
+    padding: 1.25rem;
+    height: 100%;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dashboard-card:hover {
+    box-shadow: 0 7px 22px rgba(31, 55, 90, 0.09);
+    transform: translateY(-2px);
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card .stat-number {
+    font-size: clamp(1.6rem, 3vw, 2rem);
+    font-weight: 750;
+    color: var(--ci-primary);
+    line-height: 1.2;
+}
+
+.stat-card .stat-label {
+    color: var(--ci-muted);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.dashboard-section-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.dashboard-subtitle {
+    color: var(--ci-muted);
+    font-size: 0.9rem;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 650;
+}
+
+.status-high-risk {
+    background: var(--ci-danger-bg);
+    color: var(--ci-danger);
+}
+
+.status-medium-risk {
+    background: var(--ci-medium-bg);
+    color: var(--ci-medium);
+}
+
+.status-warning {
+    background: var(--ci-warning-bg);
+    color: var(--ci-warning);
+}
+
+.status-healthy {
+    background: var(--ci-success-bg);
+    color: var(--ci-success);
+}
+
+.status-info {
+    background: var(--ci-info-bg);
+    color: var(--ci-primary-dark);
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.dashboard-card .table {
+    margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+    .dashboard-card {
+        padding: 1rem;
+    }
+
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .stat-card .stat-number {
+        font-size: 1.65rem;
+    }
+}

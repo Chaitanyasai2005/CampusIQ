@@ -1,3 +1,4 @@
+
 from app import create_app
 
 
@@ -6,7 +7,7 @@ def test_home_page_loads():
     client = app.test_client()
     response = client.get("/")
     assert response.status_code == 200
-    assert b"Student Performance Prediction" in response.data
+    assert b"CampusIQ" in response.data
 
 
 def test_404_page():

@@ -1,9 +1,11 @@
+
 {% extends "base.html" %}
 
 {% block title %}Platform Super Admin Dashboard{% endblock %}
 
 {% block content %}
 <div class="container py-4">
+
     <div class="mb-4">
         <h1 class="h3">Platform Super Admin Dashboard</h1>
         <p class="text-muted">
@@ -11,14 +13,79 @@
         </p>
     </div>
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
     <div class="card shadow-sm">
         <div class="card-body">
-            <h2 class="h5">Platform Management</h2>
-            <p class="text-muted mb-0">
-                Manage college registrations, approvals and
-                platform-level administration from here.
+            <h2 class="h5">College Registration Applications</h2>
+
+            <p class="text-muted">
+                Pending applications:
+                <strong>{{ pending_applications|length }}</strong>
             </p>
+
+            {% if pending_applications %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                <th>College Name</th>
+                                <th>College Email</th>
+                                <th>Admin Name</th>
+                                <th>Submitted</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for application in pending_applications %}
+                                <tr>
+                                    <td>{{ application.college_name }}</td>
+                                    <td>{{ application.college_email }}</td>
+                                    <td>{{ application.admin_full_name }}</td>
+                                    <td>{{ application.created_at.strftime('%d-%m-%Y') }}</td>
+                                    <td>
+                                        <form method="POST"
+                                              action="{{ url_for('platform_super_admin.approve_registration', application_id=application.id) }}"
+                                              class="d-inline">
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm">
+                                                Approve
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('platform_super_admin.reject_registration', application_id=application.id) }}"
+                                              class="d-inline">
+                                            <input type="hidden" name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Reject
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    No pending college registration applications.
+                </div>
+            {% endif %}
         </div>
     </div>
+
 </div>
 {% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Assign Subjects | CampusIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('college_admin.teachers') }}"
+           class="text-decoration-none">
+            &larr; Back to Teachers
+        </a>
+
+        <h1 class="h3 mt-3">Assign Subjects</h1>
+        <p class="text-muted mb-1">{{ college.name }}</p>
+        <p class="mb-0">
+            Teacher: <strong>{{ teacher.user.full_name }}</strong>
+            <span class="text-muted">({{ teacher.teacher_id }})</span>
+        </p>
+    </div>
+
+    {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <!-- Select assignment scope -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="mb-3">1. Select Department, Program and Semester</h5>
+
+            <form method="GET"
+                  action="{{ url_for('college_admin.assign_teacher_subjects', teacher_id=teacher.id) }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label for="department_id" class="form-label">
+                            Department
+                        </label>
+                        <select name="department_id"
+                                id="department_id"
+                                class="form-select"
+                                required>
+                            <option value="">Select Department</option>
+                            {% for department in departments %}
+                                <option value="{{ department.id }}"
+                                    {% if department.id == selected_department_id %}selected{% endif %}>
+                                    {{ department.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="program_id" class="form-label">
+                            Program
+                        </label>
+                        <select name="program_id"
+                                id="program_id"
+                                class="form-select"
+                                {% if not programs %}disabled{% endif %}
+                                required>
+                            <option value="">Select Program</option>
+                            {% for program in programs %}
+                                <option value="{{ program.id }}"
+                                    {% if program.id == selected_program_id %}selected{% endif %}>
+                                    {{ program.name }} ({{ program.qualification }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="semester" class="form-label">
+                            Semester
+                        </label>
+                        <select name="semester"
+                                id="semester"
+                                class="form-select"
+                                {% if not selected_program %}disabled{% endif %}
+                                required>
+                            {% if selected_program %}
+                                {% for number in range(1, selected_program.total_semesters + 1) %}
+                                    <option value="{{ number }}"
+                                        {% if number == selected_semester %}selected{% endif %}>
+                                        Semester {{ number }}
+                                    </option>
+                                {% endfor %}
+                            {% else %}
+                                <option value="1">Semester 1</option>
+                            {% endif %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-outline-primary w-100">
+                            Load Subjects
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if selected_program %}
+
+        <!-- Assign subjects only in selected scope -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <h5 class="mb-1">2. Select Subjects</h5>
+
+                <p class="text-muted mb-3">
+                    {{ selected_program.department.name }}
+                    &middot;
+                    {{ selected_program.name }}
+                    &middot;
+                    Semester {{ selected_semester }}
+                </p>
+
+                <form method="POST">
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <input type="hidden"
+                           name="department_id"
+                           value="{{ selected_department_id }}">
+
+                    <input type="hidden"
+                           name="program_id"
+                           value="{{ selected_program_id }}">
+
+                    <input type="hidden"
+                           name="semester"
+                           value="{{ selected_semester }}">
+
+                    {% if subjects %}
+                        <div class="row g-3">
+
+                            {% for subject in subjects %}
+                                <div class="col-md-6">
+                                    <label class="border rounded p-3 d-flex align-items-center gap-3 h-100">
+
+                                        <input type="checkbox"
+                                               class="form-check-input mt-0"
+                                               name="subject_ids"
+                                               value="{{ subject.id }}"
+                                               {% if subject.id in assigned %}checked{% endif %}>
+
+                                        <div>
+                                            <strong>{{ subject.name }}</strong>
+                                            <div class="text-muted small">
+                                                Code: {{ subject.code }}
+                                            </div>
+                                        </div>
+
+                                    </label>
+                                </div>
+                            {% endfor %}
+
+                        </div>
+
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                Save Assignments
+                            </button>
+
+                            <a href="{{ url_for('college_admin.teachers') }}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            No active subjects are available for this program.
+                            Add subjects to this program before assigning them.
+                        </div>
+                    {% endif %}
+
+                </form>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="alert alert-info">
+            Select a department and program, then click
+            <strong>Load Subjects</strong> to manage assignments.
+        </div>
+    {% endif %}
+
+</div>
+{% endblock %}

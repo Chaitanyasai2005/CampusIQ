@@ -1,0 +1,183 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {{ 'Add Student' if mode == 'add' else 'Edit Student' }} | CampusIQ
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('college_admin.students') }}"
+           class="text-decoration-none">&larr; Back to Students</a>
+
+        <h1 class="h3 mt-3">
+            {{ 'Add Student' if mode == 'add' else 'Edit Student' }}
+        </h1>
+        <p class="text-muted">{{ college.name }}</p>
+    </div>
+
+    {% if errors.get('form') %}
+        <div class="alert alert-danger">{{ errors.form }}</div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST" novalidate>
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <h2 class="h5 mb-3">Personal Information</h2>
+
+                <div class="mb-3">
+                    <label class="form-label" for="full_name">Full Name *</label>
+                    <input class="form-control" id="full_name"
+                           name="full_name" maxlength="120" required
+                           value="{{ values.full_name }}">
+                    {% if errors.get('full_name') %}
+                        <div class="text-danger small">{{ errors.full_name }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="roll_number">Roll Number *</label>
+                    <input class="form-control" id="roll_number"
+                           name="roll_number" maxlength="20" required
+                           value="{{ values.roll_number }}"
+                           {% if mode == 'edit' %}readonly{% endif %}>
+                    {% if errors.get('roll_number') %}
+                        <div class="text-danger small">{{ errors.roll_number }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email" name="email"
+                           type="email" maxlength="120"
+                           value="{{ values.email }}">
+                    {% if errors.get('email') %}
+                        <div class="text-danger small">{{ errors.email }}</div>
+                    {% endif %}
+                </div>
+
+                <hr class="my-4">
+                <h2 class="h5 mb-3">Academic Allocation</h2>
+
+                <div class="mb-3">
+                    <label class="form-label" for="department_id">Department *</label>
+                    <select class="form-select" id="department_id"
+                            name="department_id" required>
+                        <option value="">Select Department</option>
+                        {% for department in departments %}
+                            <option value="{{ department.id }}"
+                                {% if values.department_id|string == department.id|string %}selected{% endif %}>
+                                {{ department.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.get('department_id') %}
+                        <div class="text-danger small">{{ errors.department_id }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="program_id">Program *</label>
+                    <select class="form-select" id="program_id"
+                            name="program_id" required>
+                        <option value="">Select Program</option>
+                        {% for program in programs %}
+                            <option value="{{ program.id }}"
+                                data-department="{{ program.department_id }}"
+                                {% if values.program_id|string == program.id|string %}selected{% endif %}>
+                                {{ program.name }} ({{ program.code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if errors.get('program_id') %}
+                        <div class="text-danger small">{{ errors.program_id }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="admission_year">Admission Year *</label>
+                    <input class="form-control" id="admission_year"
+                           name="admission_year" maxlength="9"
+                           placeholder="2026-2027" required
+                           value="{{ values.admission_year }}">
+                    {% if errors.get('admission_year') %}
+                        <div class="text-danger small">{{ errors.admission_year }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="current_semester">Current Semester *</label>
+                    <input class="form-control" id="current_semester"
+                           name="current_semester" type="number"
+                           min="1" max="12" required
+                           value="{{ values.current_semester }}">
+                    {% if errors.get('current_semester') %}
+                        <div class="text-danger small">{{ errors.current_semester }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="password">
+                        Password {% if mode == 'add' %}*{% else %}(Optional){% endif %}
+                    </label>
+                    <input class="form-control" id="password"
+                           name="password" type="password"
+                           maxlength="128"
+                           {% if mode == 'add' %}required{% endif %}
+                           autocomplete="new-password">
+
+                    {% if mode == 'edit' %}
+                        <div class="form-text">
+                            Leave blank to keep the existing password.
+                        </div>
+                    {% endif %}
+
+                    {% if errors.get('password') %}
+                        <div class="text-danger small">{{ errors.password }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        {{ 'Create Student' if mode == 'add' else 'Save Changes' }}
+                    </button>
+                    <a href="{{ url_for('college_admin.students') }}"
+                       class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const departmentSelect = document.getElementById("department_id");
+    const programSelect = document.getElementById("program_id");
+
+    function filterPrograms() {
+        const departmentId = departmentSelect.value;
+
+        Array.from(programSelect.options).forEach(function (option) {
+            if (!option.value) return;
+
+            const matches = option.dataset.department === departmentId;
+            option.hidden = !matches;
+
+            if (!matches && option.selected) {
+                programSelect.value = "";
+            }
+        });
+    }
+
+    departmentSelect.addEventListener("change", filterPrograms);
+    filterPrograms();
+});
+</script>
+{% endblock %}

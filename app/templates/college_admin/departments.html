@@ -1,0 +1,112 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}Department Management | CampusIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Department Management</h1>
+            <p class="text-muted mb-0">{{ college.name }}</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('college_admin.dashboard') }}"
+               class="btn btn-outline-secondary">Back to Dashboard</a>
+
+            <a href="{{ url_for('college_admin.add_department') }}"
+               class="btn btn-primary">+ Add Department</a>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+
+            {% if departments %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Department Code</th>
+                            <th>Department Name</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for department in departments %}
+                        <tr>
+                            <td><strong>{{ department.code }}</strong></td>
+                            <td>{{ department.name }}</td>
+                            <td>{{ department.description or '-' }}</td>
+                            <td>
+                                {% if department.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <a href="{{ url_for(
+                                        'college_admin.edit_department',
+                                        department_id=department.id
+                                    ) }}"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Edit
+                                    </a>
+
+                                    <form method="POST"
+                                          action="{{ url_for(
+                                              'college_admin.toggle_department',
+                                              department_id=department.id
+                                          ) }}">
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-secondary">
+                                            {{ 'Deactivate' if department.is_active else 'Activate' }}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+                <div class="text-center py-5">
+                    <h5>No departments found</h5>
+                    <p class="text-muted">
+                        Add your first department for this college.
+                    </p>
+                    <a href="{{ url_for('college_admin.add_department') }}"
+                       class="btn btn-primary">
+                        Add Department
+                    </a>
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+```

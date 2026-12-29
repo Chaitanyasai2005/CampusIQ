@@ -1,0 +1,289 @@
+
+{% extends "base.html" %}
+
+{% block title %}College Registration | CampusIQ{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <h1 class="h3 mb-2">College Registration</h1>
+                    <p class="text-muted mb-4">
+                        Register your institution with CampusIQ.
+                    </p>
+
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endwith %}
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <h2 class="h5 mb-3">College Information</h2>
+
+                        <!-- College Name Autocomplete -->
+                        <div class="mb-3 position-relative"
+                             id="college-autocomplete"
+                             data-search-url="{{ url_for('college_registration.search_institutions') }}">
+
+                            {{ form.college_name.label(class="form-label") }}
+
+                            {{ form.college_name(
+                                class="form-control",
+                                placeholder="Start typing your college name...",
+                                autocomplete="off",
+                                role="combobox",
+                                aria_expanded="false",
+                                aria_autocomplete="list"
+                            ) }}
+
+                            <div id="college-suggestions"
+                                 class="list-group position-absolute w-100 shadow"
+                                 style="z-index: 1050; display: none; max-height: 300px; overflow-y: auto;">
+                            </div>
+
+                            <small class="text-muted">
+                                Type at least 2 characters to find your institution.
+                                If it is not listed, you can enter the name manually.
+                            </small>
+
+                            {% for error in form.college_name.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.institution_type.label(class="form-label") }}
+                            {{ form.institution_type(class="form-control", id="institution_type") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.affiliation.label(class="form-label") }}
+                            {{ form.affiliation(class="form-control", id="affiliation") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.college_email.label(class="form-label") }}
+                            {{ form.college_email(class="form-control") }}
+                            {% for error in form.college_email.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.phone.label(class="form-label") }}
+                            {{ form.phone(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.website.label(class="form-label") }}
+                            {{ form.website(class="form-control") }}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.address.label(class="form-label") }}
+                            {{ form.address(class="form-control", rows="3") }}
+                        </div>
+
+                        <hr>
+
+                        <h2 class="h5 mb-3">
+                            Primary College Administrator
+                        </h2>
+
+                        <div class="mb-3">
+                            {{ form.admin_full_name.label(class="form-label") }}
+                            {{ form.admin_full_name(class="form-control") }}
+                            {% for error in form.admin_full_name.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.admin_username.label(class="form-label") }}
+                            {{ form.admin_username(class="form-control") }}
+                            {% for error in form.admin_username.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.admin_email.label(class="form-label") }}
+                            {{ form.admin_email(class="form-control") }}
+                            {% for error in form.admin_email.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            {{ form.password(class="form-control") }}
+                            {% for error in form.password.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.confirm_password.label(class="form-label") }}
+                            {{ form.confirm_password(class="form-control") }}
+                            {% for error in form.confirm_password.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="alert alert-info">
+                            Your application will be reviewed by the
+                            CampusIQ Platform Super Admin. Your College
+                            Admin account will be created only after approval.
+                        </div>
+
+                        {{ form.submit(class="btn btn-primary w-100") }}
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("college-autocomplete");
+    const input = document.getElementById("college_name");
+    const suggestions = document.getElementById("college-suggestions");
+    const institutionType = document.getElementById("institution_type");
+    const affiliation = document.getElementById("affiliation");
+
+    if (!container || !input || !suggestions) return;
+
+    const searchUrl = container.dataset.searchUrl;
+    let debounceTimer;
+
+    function hideSuggestions() {
+        suggestions.innerHTML = "";
+        suggestions.style.display = "none";
+        input.setAttribute("aria-expanded", "false");
+    }
+
+    function showMessage(message) {
+        suggestions.innerHTML = "";
+        const item = document.createElement("div");
+        item.className = "list-group-item text-muted";
+        item.textContent = message;
+        suggestions.appendChild(item);
+        suggestions.style.display = "block";
+        input.setAttribute("aria-expanded", "true");
+    }
+
+    function selectInstitution(item) {
+        input.value = item.name;
+
+        if (institutionType) {
+            institutionType.value = item.institution_type || "";
+        }
+
+        if (affiliation) {
+            affiliation.value = item.university || "";
+        }
+
+        hideSuggestions();
+        input.focus();
+    }
+
+    function displayResults(results) {
+        suggestions.innerHTML = "";
+
+        if (!results.length) {
+            showMessage("No matching institution found. You can enter the name manually.");
+            return;
+        }
+
+        results.forEach(function (item) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "list-group-item list-group-item-action";
+
+            const name = document.createElement("div");
+            name.className = "fw-semibold";
+            name.textContent = item.name;
+
+            const details = document.createElement("small");
+            details.className = "text-muted";
+            details.textContent = [
+    item.institution_type,
+    item.address,
+    item.district,
+    item.state,
+    item.university ? "Affiliated to: " + item.university : ""
+].filter(Boolean).join(" • ");
+
+            button.appendChild(name);
+            button.appendChild(details);
+
+            button.addEventListener("click", function () {
+                selectInstitution(item);
+            });
+
+            suggestions.appendChild(button);
+        });
+
+        suggestions.style.display = "block";
+        input.setAttribute("aria-expanded", "true");
+    }
+
+    input.addEventListener("input", function () {
+        clearTimeout(debounceTimer);
+
+        const query = input.value.trim();
+
+        if (query.length < 2) {
+            hideSuggestions();
+            return;
+        }
+
+        debounceTimer = setTimeout(async function () {
+            showMessage("Searching institutions...");
+
+            try {
+                const response = await fetch(
+                    searchUrl + "?q=" + encodeURIComponent(query)
+                );
+
+                if (!response.ok) {
+                    throw new Error("Search request failed");
+                }
+
+                const data = await response.json();
+
+                if (input.value.trim() !== query) return;
+
+                displayResults(data.results || []);
+
+            } catch (error) {
+                showMessage("Unable to load suggestions. You can enter the name manually.");
+            }
+        }, 250);
+    });
+
+    document.addEventListener("click", function (event) {
+        if (!container.contains(event.target)) {
+            hideSuggestions();
+        }
+    });
+
+    input.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            hideSuggestions();
+        }
+    });
+});
+</script>
+
+{% endblock %}

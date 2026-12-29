@@ -1,4 +1,4 @@
-"""
+﻿"""
 Stage D integration tests: Admin guard, CSRF, Teacher/Student/Subject management, assignments.
 
 They use YOUR existing fixtures (tests/conftest.py):
@@ -382,7 +382,12 @@ def test_multicollege_models_preserve_user_columns_and_add_college_id():
         "department", "created_at", "updated_at"
     }
 
-    assert set(Student.__table__.columns.keys()) == {
+    assert {
         "id", "college_id", "user_id", "roll_number",
         "created_at", "updated_at"
-    }
+    }.issubset(set(Student.__table__.columns.keys()))
+
+    assert {
+        "department_id", "program_id", "admission_year",
+        "current_semester"
+    }.issubset(set(Student.__table__.columns.keys()))

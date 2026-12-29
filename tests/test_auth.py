@@ -40,7 +40,7 @@ def test_each_login_page_loads(client, role):
 def test_homepage_still_works(client):
     response = client.get("/")
     assert response.status_code == 200
-    assert b"Stage 1" in response.data
+    assert b"CampusIQ" in response.data
 
 
 # ---------- successful logins ----------

@@ -1,0 +1,117 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'Add Department' if mode == 'add' else 'Edit Department' }} | CampusIQ
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('college_admin.departments') }}"
+           class="text-decoration-none">
+            &larr; Back to Departments
+        </a>
+
+        <h1 class="h3 mt-3">
+            {{ 'Add Department' if mode == 'add' else 'Edit Department' }}
+        </h1>
+
+        <p class="text-muted">{{ college.name }}</p>
+    </div>
+
+    {% if errors.get('form') %}
+        <div class="alert alert-danger">
+            {{ errors['form'] }}
+        </div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST" novalidate>
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label" for="name">
+                        Department Name <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="text"
+                           class="form-control {% if errors.get('name') %}is-invalid{% endif %}"
+                           id="name"
+                           name="name"
+                           maxlength="120"
+                           value="{{ values.get('name', '') }}"
+                           placeholder="Example: Computer Science"
+                           required>
+
+                    {% if errors.get('name') %}
+                        <div class="invalid-feedback">
+                            {{ errors['name'] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="code">
+                        Department Code <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="text"
+                           class="form-control {% if errors.get('code') %}is-invalid{% endif %}"
+                           id="code"
+                           name="code"
+                           maxlength="30"
+                           value="{{ values.get('code', '') }}"
+                           placeholder="Example: CSE"
+                           required>
+
+                    {% if errors.get('code') %}
+                        <div class="invalid-feedback">
+                            {{ errors['code'] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="description">
+                        Description
+                    </label>
+
+                    <textarea class="form-control {% if errors.get('description') %}is-invalid{% endif %}"
+                              id="description"
+                              name="description"
+                              rows="3"
+                              maxlength="255"
+                              placeholder="Optional department description">{{ values.get('description', '') }}</textarea>
+
+                    {% if errors.get('description') %}
+                        <div class="invalid-feedback">
+                            {{ errors['description'] }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        {{ 'Create Department' if mode == 'add' else 'Save Changes' }}
+                    </button>
+
+                    <a href="{{ url_for('college_admin.departments') }}"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+```

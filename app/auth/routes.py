@@ -49,6 +49,14 @@ def _find_admin(identifier):
         User.role == Role.ADMIN,
         or_(User.username == ident, User.email == ident),
     ).first()
+def _find_college_admin(identifier):
+    ident = identifier.strip().lower()
+    if not ident:
+        return None
+    return User.query.filter(
+        User.role == Role.COLLEGE_ADMIN,
+        or_(User.username == ident, User.email == ident),
+    ).first()
 def _find_platform_super_admin(identifier):
     ident = identifier.strip().lower()
     if not ident:
@@ -122,6 +130,15 @@ def login_select():
 def login_admin():
     return _login_view(
         Role.ADMIN, AdminLoginForm, _find_admin, "auth/login_admin.html",
+        "Invalid username or password. Please try again.",
+    )
+@bp.route("/login/college-admin", methods=["GET", "POST"])
+def login_college_admin():
+    return _login_view(
+        Role.COLLEGE_ADMIN,
+        AdminLoginForm,
+        _find_college_admin,
+        "auth/login_college_admin.html",
         "Invalid username or password. Please try again.",
     )
 @bp.route("/login/platform-super-admin", methods=["GET", "POST"])

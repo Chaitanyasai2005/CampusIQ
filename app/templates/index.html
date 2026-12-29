@@ -1,8 +1,137 @@
+
 {% extends "base.html" %}
+
+{% block title %}CampusIQ | Smarter Academic Management{% endblock %}
+
 {% block content %}
-<div class="p-5 mb-4 bg-light rounded-3 text-center">
-  <h1 class="display-6 fw-bold">AI-Based Student Performance Prediction</h1>
-  <p class="lead">Early academic risk analysis using machine learning with an interactive dashboard.</p>
-  <span class="badge bg-success">Stage 1: Flask application is running</span>
-</div>
+
+<section class="ci-hero">
+    <div class="ci-hero-content">
+        <span class="ci-eyebrow">SMARTER EDUCATION MANAGEMENT</span>
+
+        <h1>
+            Understand Performance.<br>
+            <span>Improve Every Student's Journey.</span>
+        </h1>
+
+        <p>
+            CampusIQ helps educational institutions manage academic
+            activities, monitor student performance, track attendance,
+            and identify students who need additional support.
+        </p>
+
+        <div class="ci-hero-actions">
+            <a href="{{ url_for('auth.login_select') }}"
+               class="btn btn-primary btn-lg">
+                Explore Your Dashboard
+            </a>
+            <a href="{{ url_for('college_registration.register_college') }}"
+               class="btn btn-outline-primary btn-lg">
+                Register Your Institution
+            </a>
+        </div>
+
+        <div class="ci-hero-note">
+            <span class="ci-status-dot"></span>
+            A smarter way to manage academic progress
+        </div>
+    </div>
+
+    <div class="ci-hero-visual">
+        <div class="ci-preview-card">
+            <div class="ci-preview-header">
+                <div>
+                    <span class="ci-preview-label">ACADEMIC OVERVIEW</span>
+                    <h5>Performance Insights</h5>
+                </div>
+                <span class="ci-preview-icon">✦</span>
+            </div>
+
+            <div class="ci-preview-stat">
+                <div class="ci-preview-stat-icon">📊</div>
+                <div>
+                    <strong>Academic Performance</strong>
+                    <small>Subject-wise progress tracking</small>
+                </div>
+            </div>
+
+            <div class="ci-preview-stat">
+                <div class="ci-preview-stat-icon">📅</div>
+                <div>
+                    <strong>Attendance Monitoring</strong>
+                    <small>Track attendance records</small>
+                </div>
+            </div>
+
+            <div class="ci-preview-stat">
+                <div class="ci-preview-stat-icon">🎯</div>
+                <div>
+                    <strong>Early Risk Identification</strong>
+                    <small>Identify students needing support</small>
+                </div>
+            </div>
+
+            <div class="ci-preview-footer">
+                <span>CampusIQ</span>
+                <span>Academic Insights Platform</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="ci-features-section">
+    <div class="text-center mb-4">
+        <span class="ci-eyebrow">ONE PLATFORM. MULTIPLE POSSIBILITIES.</span>
+        <h2>Everything your institution needs</h2>
+        <p class="text-muted">
+            Simplify academic management with connected tools and meaningful insights.
+        </p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-3">
+            <div class="ci-feature-card">
+                <div class="ci-feature-icon">🏫</div>
+                <h5>Multi-College Management</h5>
+                <p>Manage institution-specific academic information in one platform.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="ci-feature-card">
+                <div class="ci-feature-icon">📚</div>
+                <h5>Academic Management</h5>
+                <p>Organize departments, programs, subjects, and student records.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="ci-feature-card">
+                <div class="ci-feature-icon">📈</div>
+                <h5>Performance Insights</h5>
+                <p>Understand marks, attendance, and student academic progress.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="ci-feature-card">
+                <div class="ci-feature-icon">🛡️</div>
+                <h5>Early Risk Monitoring</h5>
+                <p>Recognize students who may need timely academic support.</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<section class="ci-bottom-cta">
+    <h2>Make academic progress easier to understand.</h2>
+    <p>Bring your institution's academic activities together with CampusIQ.</p>
+    <a href="{{ url_for('auth.login_select') }}"
+       class="btn btn-primary">
+        Get Started
+    </a>
+</section>
+
 {% endblock %}

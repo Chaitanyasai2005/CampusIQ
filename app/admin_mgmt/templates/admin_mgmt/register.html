@@ -1,0 +1,132 @@
+
+{% extends "base.html" %}
+
+{% block title %}College Registration | CampusIQ{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4 p-md-5">
+
+                <div class="text-center mb-4">
+                    <h1 class="h3">Register Your College</h1>
+                    <p class="text-muted">
+                        Apply to join CampusIQ. Your application will be
+                        reviewed by the Platform Super Admin.
+                    </p>
+                </div>
+
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+
+                    <h2 class="h5 mb-3">College Information</h2>
+
+                    <div class="mb-3">
+                        {{ form.college_name.label(class="form-label") }}
+                        {{ form.college_name(class="form-control") }}
+                        {% for error in form.college_name.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.institution_type.label(class="form-label") }}
+                            {{ form.institution_type(class="form-control") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.affiliation.label(class="form-label") }}
+                            {{ form.affiliation(class="form-control") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.college_email.label(class="form-label") }}
+                        {{ form.college_email(class="form-control") }}
+                        {% for error in form.college_email.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.phone.label(class="form-label") }}
+                            {{ form.phone(class="form-control") }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.website.label(class="form-label") }}
+                            {{ form.website(class="form-control") }}
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.address.label(class="form-label") }}
+                        {{ form.address(class="form-control", rows="3") }}
+                    </div>
+
+                    <hr>
+
+                    <h2 class="h5 mb-3">Primary College Administrator</h2>
+
+                    <div class="mb-3">
+                        {{ form.admin_full_name.label(class="form-label") }}
+                        {{ form.admin_full_name(class="form-control") }}
+                        {% for error in form.admin_full_name.errors %}
+                            <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.admin_username.label(class="form-label") }}
+                            {{ form.admin_username(class="form-control") }}
+                            {% for error in form.admin_username.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.admin_email.label(class="form-label") }}
+                            {{ form.admin_email(class="form-control") }}
+                            {% for error in form.admin_email.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.password.label(class="form-label") }}
+                            {{ form.password(class="form-control") }}
+                            {% for error in form.password.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">
+                                Minimum 8 characters, with at least one letter and one digit.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            {{ form.confirm_password.label(class="form-label") }}
+                            {{ form.confirm_password(class="form-control") }}
+                            {% for error in form.confirm_password.errors %}
+                                <div class="text-danger small">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        Submitting this form does not create an active college
+                        account. Your application must first be approved.
+                    </div>
+
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

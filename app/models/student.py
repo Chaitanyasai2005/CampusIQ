@@ -1,4 +1,4 @@
-"""Student profile: extra data for a user whose role is 'student'."""
+﻿"""Student profile: extra data for a user whose role is 'student'."""
 import re
 
 from sqlalchemy.orm import validates
@@ -40,6 +40,18 @@ class Student(db.Model):
         nullable=False,
     )
     roll_number = db.Column(db.String(20), unique=True, nullable=False)
+
+    department_id = db.Column(
+        db.Integer, db.ForeignKey("departments.id", ondelete="RESTRICT"),
+        nullable=True, index=True,
+    )
+    program_id = db.Column(
+        db.Integer, db.ForeignKey("programs.id", ondelete="RESTRICT"),
+        nullable=True, index=True,
+    )
+    admission_year = db.Column(db.String(9))
+    current_semester = db.Column(db.Integer)
+
     created_at = db.Column(db.DateTime, nullable=False, default=utcnow)
     updated_at = db.Column(
         db.DateTime, nullable=False, default=utcnow, onupdate=utcnow
@@ -47,6 +59,18 @@ class Student(db.Model):
 
     user = db.relationship("User", back_populates="student_profile")
     college = db.relationship("College")
+    department = db.relationship("Department")
+    program = db.relationship("Program")
+
+    @validates("current_semester")
+    def _validate_current_semester(self, key, value):
+        if value is not None:
+            value = int(value)
+            if value < 1 or value > 12:
+                raise ValueError("Semester must be between 1 and 12.")
+            if self.program is not None and value > self.program.total_semesters:
+                raise ValueError("Semester exceeds this program's duration.")
+        return value
 
     @validates("roll_number")
     def _validate_roll_number(self, key, value):

@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}Registration Submitted | CampusIQ{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 text-center">
+            <div class="card-body p-5">
+                <h1 class="h3 text-success">Application Submitted!</h1>
+
+                <p class="text-muted mt-3">
+                    Your college registration application has been
+                    received successfully.
+                </p>
+
+                <p>
+                    Your application is currently under review by
+                    the CampusIQ Platform Super Admin.
+                </p>
+
+                <div class="alert alert-info mt-4">
+                    Your College Admin account will be created only
+                    after your application is approved.
+                </div>
+
+                <a href="{{ url_for('index') }}"
+                   class="btn btn-primary mt-3">
+                    Return to Home
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

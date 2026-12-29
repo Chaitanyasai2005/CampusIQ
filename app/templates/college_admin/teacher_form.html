@@ -1,0 +1,121 @@
+```html
+{% extends "base.html" %}
+
+{% block title %}
+    {{ 'Add Teacher' if mode == 'add' else 'Edit Teacher' }} | CampusIQ
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('college_admin.teachers') }}"
+           class="text-decoration-none">&larr; Back to Teachers</a>
+
+        <h1 class="h3 mt-3">
+            {{ 'Add Teacher' if mode == 'add' else 'Edit Teacher' }}
+        </h1>
+        <p class="text-muted">{{ college.name }}</p>
+    </div>
+
+    {% if errors.get('form') %}
+        <div class="alert alert-danger">{{ errors['form'] }}</div>
+    {% endif %}
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form method="POST" novalidate>
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label" for="full_name">Full Name *</label>
+                    <input class="form-control" id="full_name"
+                           name="full_name" type="text"
+                           maxlength="120" required
+                           value="{{ values.full_name }}">
+                    {% if errors.get('full_name') %}
+                        <div class="text-danger small mt-1">
+                            {{ errors.full_name }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="employee_id">Teacher ID *</label>
+                    <input class="form-control" id="employee_id"
+                           name="employee_id" type="text"
+                           maxlength="50" required
+                           value="{{ values.employee_id }}">
+                    {% if errors.get('employee_id') %}
+                        <div class="text-danger small mt-1">
+                            {{ errors.employee_id }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="email">Email</label>
+                    <input class="form-control" id="email"
+                           name="email" type="email"
+                           maxlength="120"
+                           value="{{ values.email }}">
+                    {% if errors.get('email') %}
+                        <div class="text-danger small mt-1">
+                            {{ errors.email }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="department">Department *</label>
+                    <input class="form-control" id="department"
+                           name="department" type="text"
+                           maxlength="120" required
+                           value="{{ values.department }}">
+                    {% if errors.get('department') %}
+                        <div class="text-danger small mt-1">
+                            {{ errors.department }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="password">
+                        Password {% if mode == 'add' %}*{% else %}(Optional){% endif %}
+                    </label>
+                    <input class="form-control" id="password"
+                           name="password" type="password"
+                           maxlength="128"
+                           {% if mode == 'add' %}required{% endif %}
+                           autocomplete="new-password">
+
+                    {% if mode == 'edit' %}
+                        <div class="form-text">
+                            Leave blank to keep the existing password.
+                        </div>
+                    {% endif %}
+
+                    {% if errors.get('password') %}
+                        <div class="text-danger small mt-1">
+                            {{ errors.password }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        {{ 'Create Teacher' if mode == 'add' else 'Save Changes' }}
+                    </button>
+
+                    <a href="{{ url_for('college_admin.teachers') }}"
+                       class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```

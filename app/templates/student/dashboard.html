@@ -1,26 +1,357 @@
+
 {% extends "base.html" %}
-{% block title %}Student Dashboard{% endblock %}
-{% block head %}<link href="{{ url_for('static', filename='css/dashboard.css') }}" rel="stylesheet">{% endblock %}
+
+{% block title %}Student Dashboard | CampusIQ{% endblock %}
+
+{% block head %}
+<style>
+    .student-hero {
+        background: linear-gradient(120deg, #245eaf, #3978d5);
+        color: #fff;
+        border-radius: 18px;
+        padding: 26px;
+        margin-bottom: 22px;
+    }
+    .student-hero p { color: rgba(255,255,255,.82); }
+    .student-card {
+        background: #fff;
+        border: 1px solid #e8edf5;
+        border-radius: 15px;
+        padding: 20px;
+        height: 100%;
+        box-shadow: 0 3px 14px rgba(30,55,90,.04);
+    }
+    .student-label {
+        color: #718096;
+        font-size: .82rem;
+        font-weight: 600;
+    }
+    .student-value {
+        color: #24344d;
+        font-size: 1.8rem;
+        font-weight: 750;
+        margin-top: 5px;
+    }
+    .student-section-title {
+        color: #24344d;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+    .student-profile-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 11px 0;
+        border-bottom: 1px solid #edf1f6;
+        font-size: .9rem;
+    }
+    .student-profile-item:last-child { border-bottom: 0; }
+    .student-profile-item span { color: #718096; }
+    .student-profile-item strong {
+        color: #34445d;
+        text-align: right;
+    }
+    .attendance-track {
+        height: 9px;
+        border-radius: 20px;
+        background: #edf1f6;
+        overflow: hidden;
+        min-width: 85px;
+    }
+    .attendance-fill {
+        height: 100%;
+        border-radius: 20px;
+        background: #3978d5;
+    }
+    .attendance-fill.danger { background: #dc5454; }
+    .attendance-fill.warning { background: #e7a43b; }
+    .attendance-fill.success { background: #2caa78; }
+    .attendance-alert {
+        border-radius: 14px;
+        padding: 17px 19px;
+        border: 1px solid;
+    }
+    .attendance-alert.danger {
+        background: #fff2f1;
+        border-color: #f5d1ce;
+        color: #a63838;
+    }
+    .attendance-alert.warning {
+        background: #fff8e9;
+        border-color: #f1dfb8;
+        color: #95651b;
+    }
+    .attendance-alert.success {
+        background: #eefaf4;
+        border-color: #ccebd9;
+        color: #23784f;
+    }
+    .attendance-alert.unknown {
+        background: #f2f6fc;
+        border-color: #dce6f4;
+        color: #526985;
+    }
+    .student-table th {
+        color: #718096;
+        font-size: .76rem;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+        white-space: nowrap;
+        background: #f7f9fc;
+    }
+    .student-table td { font-size: .88rem; }
+    .mark-pill {
+        display: inline-block;
+        min-width: 35px;
+        text-align: center;
+        padding: 4px 7px;
+        border-radius: 7px;
+        background: #edf4ff;
+        color: #2862ad;
+        font-weight: 700;
+    }
+    .student-empty {
+        border: 1px dashed #ccd6e4;
+        border-radius: 12px;
+        padding: 35px 15px;
+        text-align: center;
+        color: #718096;
+    }
+    @media (max-width: 576px) {
+        .student-hero { padding: 20px; }
+        .student-card { padding: 16px; }
+        .student-value { font-size: 1.5rem; }
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-start mb-4">
-  <div>
-    <h1 class="h3 mb-0">Student Dashboard</h1>
-    <p class="text-muted mb-0">Welcome, {{ current_user.full_name }}.</p>
-  </div>
-  <span class="badge bg-warning text-dark">Placeholder</span>
+
+{% if profile %}
+
+<div class="student-hero">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <div class="small fw-semibold mb-2">CAMPUSIQ STUDENT PORTAL</div>
+            <h1 class="h3 fw-bold mb-2">
+                Welcome, {{ current_user.full_name }}!
+            </h1>
+            <p class="mb-0">
+                Track your academic progress, marks and attendance in one place.
+            </p>
+        </div>
+        <div class="text-end">
+            <div class="small">STUDENT ROLL NUMBER</div>
+            <div class="fs-5 fw-bold">{{ profile.roll_number }}</div>
+        </div>
+    </div>
 </div>
-<div class="row g-3">
-  <div class="col-md-6"><div class="card dashboard-card h-100"><div class="card-body">
-    <h2 class="h5">My profile</h2>
-    {% if profile %}
-      <p class="mb-0"><strong>Roll number:</strong> {{ profile.roll_number }}</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="student-card">
+            <div class="student-label">Academic Records</div>
+            <div class="student-value">{{ total_subjects }}</div>
+            <div class="small text-muted mt-1">Subject records</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="student-card">
+            <div class="student-label">Classes Attended</div>
+            <div class="student-value">{{ total_attended }}</div>
+            <div class="small text-muted mt-1">Total attended</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="student-card">
+            <div class="student-label">Classes Conducted</div>
+            <div class="student-value">{{ total_conducted }}</div>
+            <div class="small text-muted mt-1">Total classes</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="student-card">
+            <div class="student-label">Overall Attendance</div>
+            <div class="student-value">
+                {{ overall_attendance ~ '%' if overall_attendance is not none else '—' }}
+            </div>
+            <div class="small text-muted mt-1">Across recorded subjects</div>
+        </div>
+    </div>
+</div>
+
+<div class="attendance-alert {{ attendance_level }} mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <div class="fw-bold mb-1">
+                Attendance Status: {{ attendance_status }}
+            </div>
+            <div class="small">{{ attendance_message }}</div>
+        </div>
+        {% if overall_attendance is not none %}
+        <div class="fs-4 fw-bold">{{ overall_attendance }}%</div>
+        {% endif %}
+    </div>
+    <div class="small mt-2 opacity-75">
+        Preliminary attendance-based indicator, not a complete academic-risk prediction.
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="student-card">
+            <h2 class="student-section-title">My Profile</h2>
+
+            <div class="student-profile-item">
+                <span>Student Name</span>
+                <strong>{{ current_user.full_name }}</strong>
+            </div>
+            <div class="student-profile-item">
+                <span>Roll Number</span>
+                <strong>{{ profile.roll_number }}</strong>
+            </div>
+            <div class="student-profile-item">
+                <span>College</span>
+                <strong>{{ profile.college.name if profile.college else 'Not assigned' }}</strong>
+            </div>
+            <div class="student-profile-item">
+                <span>Department</span>
+                <strong>{{ profile.department.name if profile.department else 'Not assigned' }}</strong>
+            </div>
+            <div class="student-profile-item">
+                <span>Program</span>
+                <strong>{{ profile.program.name if profile.program else 'Not assigned' }}</strong>
+            </div>
+            <div class="student-profile-item">
+                <span>Current Semester</span>
+                <strong>{{ profile.current_semester or 'Not assigned' }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="student-card">
+            <h2 class="student-section-title">Subject-wise Attendance</h2>
+
+            {% if subject_rows %}
+                {% for item in subject_rows %}
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between gap-2 mb-2">
+                        <div>
+                            <strong class="small">
+                                {{ item.record.subject.name if item.record.subject else 'Unknown Subject' }}
+                            </strong>
+                            <div class="small text-muted">
+                                Semester {{ item.record.semester }} · {{ item.record.academic_year }}
+                            </div>
+                        </div>
+                        <strong class="small">
+                            {{ item.attendance ~ '%' if item.attendance is not none else '—' }}
+                        </strong>
+                    </div>
+
+                    <div class="attendance-track">
+                        {% if item.attendance is not none %}
+                        <div class="attendance-fill
+                            {% if item.attendance < 75 %}danger
+                            {% elif item.attendance < 85 %}warning
+                            {% else %}success{% endif %}"
+                            style="width: {{ [item.attendance, 100]|min }}%;">
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="small text-muted mt-1">
+                        {{ item.record.classes_attended }} attended /
+                        {{ item.record.classes_conducted }} conducted
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="student-empty">
+                    <div class="fw-semibold text-dark mb-1">No attendance data yet</div>
+                    Your subject attendance will appear here after your teacher updates it.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="student-card mb-4">
+    <h2 class="student-section-title">Academic Performance</h2>
+
+    {% if records %}
+    <p class="small text-muted">
+        Assessment marks are displayed individually. Each component currently uses the
+        existing 30-mark entry scale. No combined grade is calculated here.
+    </p>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle student-table">
+            <thead>
+                <tr>
+                    <th>Subject</th>
+                    <th>Year</th>
+                    <th>Semester</th>
+                    <th>Mid 1</th>
+                    <th>Mid 2</th>
+                    <th>Assignment 1</th>
+                    <th>Assignment 2</th>
+                    <th>Attendance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in subject_rows %}
+                {% set record = item.record %}
+                <tr>
+                    <td>
+                        <strong>{{ record.subject.name if record.subject else 'Unknown' }}</strong>
+                    </td>
+                    <td>{{ record.academic_year }}</td>
+                    <td>{{ record.semester }}</td>
+                    <td>
+                        <span class="mark-pill">
+                            {{ record.mid1 if record.mid1 is not none else '—' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="mark-pill">
+                            {{ record.mid2 if record.mid2 is not none else '—' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="mark-pill">
+                            {{ record.assignment1 if record.assignment1 is not none else '—' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="mark-pill">
+                            {{ record.assignment2 if record.assignment2 is not none else '—' }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ item.attendance ~ '%' if item.attendance is not none else '—' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     {% else %}
-      <p class="text-muted mb-0">No student profile found. Please contact the administrator.</p>
+    <div class="student-empty">
+        <div class="fw-semibold text-dark mb-1">No academic records yet</div>
+        Your marks and attendance will appear here when your teacher updates them.
+    </div>
     {% endif %}
-  </div></div></div>
-  <div class="col-md-6"><div class="card dashboard-card h-100"><div class="card-body">
-    <h2 class="h5">My academic progress</h2>
-    <p class="text-muted mb-0">Marks, attendance and charts for your five subjects will appear here in later stages.</p>
-  </div></div></div>
 </div>
+
+{% else %}
+<div class="student-card text-center py-5">
+    <h2 class="h5">Student profile unavailable</h2>
+    <p class="text-muted mb-0">
+        Please contact your college administrator.
+    </p>
+</div>
+{% endif %}
+
 {% endblock %}
